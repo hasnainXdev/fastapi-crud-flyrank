@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 app = FastAPI()
 
@@ -7,6 +8,11 @@ tasks_db = [
     {"id": 2, "title": "Read a book", "done": True},
     {"id": 3, "title": "Write code", "done": False},
 ]
+next_id = 4
+
+
+class TaskCreate(BaseModel):
+    title: str | None = None
 
 
 @app.get("/", summary="Root", description="Returns API information and available endpoints")
@@ -34,3 +40,15 @@ def get_task(task_id: int):
         if task["id"] == task_id:
             return task
     raise HTTPException(status_code=404, detail={"error": f"Task {task_id} not found"})
+
+
+@app.post("/tasks", summary="Create a task", description="Creates a new task", status_code=201)
+def create_task(body: TaskCreate):
+    global next_id
+    title = body.title.strip() if body.title else ""
+    if not title:
+        raise HTTPException(status_code=400, detail={"error": "Title is required"})
+    task = {"id": next_id, "title": title, "done": False}
+    tasks_db.append(task)
+    next_id += 1
+    return task
