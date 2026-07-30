@@ -1,6 +1,6 @@
 # FastAPI CRUD Task API
 
-A simple CRUD Task API built with FastAPI using in-memory storage.
+A minimal CRUD Task API built with FastAPI using in-memory storage.
 
 ## Run
 
@@ -12,19 +12,19 @@ Server starts at `http://127.0.0.1:8000`.
 
 ## Endpoints
 
-| Method | Path            | Description        |
-| ------ | --------------- | ------------------ |
-| GET    | `/`             | API info           |
-| GET    | `/health`       | Health check       |
-| GET    | `/tasks`        | List all tasks     |
-| GET    | `/tasks/{id}`   | Get a task         |
-| POST   | `/tasks`        | Create a task      |
-| PUT    | `/tasks/{id}`   | Update a task      |
-| DELETE | `/tasks/{id}`   | Delete a task      |
+| Method | Path          | Description   |
+|--------|---------------|---------------|
+| GET    | `/`           | API info      |
+| GET    | `/health`     | Health check  |
+| GET    | `/tasks`      | List tasks    |
+| GET    | `/tasks/{id}` | Get task      |
+| POST   | `/tasks`      | Create task   |
+| PUT    | `/tasks/{id}` | Update task   |
+| DELETE | `/tasks/{id}` | Delete task   |
 
 ## Swagger
 
-Interactive API docs at [`/docs`](http://127.0.0.1:8000/docs).
+Interactive docs at [`/docs`](http://127.0.0.1:8000/docs).
 
 ## Example
 

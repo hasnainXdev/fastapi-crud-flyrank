@@ -15,6 +15,11 @@ class TaskCreate(BaseModel):
     title: str | None = None
 
 
+class TaskUpdate(BaseModel):
+    title: str | None = None
+    done: bool | None = None
+
+
 @app.get("/", summary="Root", description="Returns API information and available endpoints")
 def root():
     return {
@@ -52,3 +57,27 @@ def create_task(body: TaskCreate):
     tasks_db.append(task)
     next_id += 1
     return task
+
+
+@app.put("/tasks/{task_id}", summary="Update a task", description="Updates an existing task by ID")
+def update_task(task_id: int, body: TaskUpdate):
+    for task in tasks_db:
+        if task["id"] == task_id:
+            if body.title is not None:
+                title = body.title.strip() if body.title else ""
+                if not title:
+                    raise HTTPException(status_code=400, detail={"error": "Title is required"})
+                task["title"] = title
+            if body.done is not None:
+                task["done"] = body.done
+            return task
+    raise HTTPException(status_code=404, detail={"error": f"Task {task_id} not found"})
+
+
+@app.delete("/tasks/{task_id}", summary="Delete a task", description="Deletes a task by ID", status_code=204)
+def delete_task(task_id: int):
+    for i, task in enumerate(tasks_db):
+        if task["id"] == task_id:
+            tasks_db.pop(i)
+            return
+    raise HTTPException(status_code=404, detail={"error": f"Task {task_id} not found"})
