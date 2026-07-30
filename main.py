@@ -22,6 +22,7 @@ class TaskUpdate(BaseModel):
 
 @app.get("/", summary="Root", description="Returns API information and available endpoints")
 def root():
+    # Return API metadata and available endpoint paths
     return {
         "name": "Task API",
         "version": "1.0",
@@ -31,16 +32,19 @@ def root():
 
 @app.get("/health", summary="Health check", description="Returns the health status of the API")
 def health():
+    # Simple liveness probe
     return {"status": "ok"}
 
 
 @app.get("/tasks", summary="List all tasks", description="Returns all tasks in the database")
 def get_tasks():
+    # Return the entire in-memory task list
     return tasks_db
 
 
 @app.get("/tasks/{task_id}", summary="Get a task", description="Returns a single task by ID")
 def get_task(task_id: int):
+    # Find task by id or raise 404
     for task in tasks_db:
         if task["id"] == task_id:
             return task
@@ -49,6 +53,7 @@ def get_task(task_id: int):
 
 @app.post("/tasks", summary="Create a task", description="Creates a new task", status_code=201)
 def create_task(body: TaskCreate):
+    # Validate, trim, and append a new task with auto-incremented id
     global next_id
     title = body.title.strip() if body.title else ""
     if not title:
@@ -61,6 +66,7 @@ def create_task(body: TaskCreate):
 
 @app.put("/tasks/{task_id}", summary="Update a task", description="Updates an existing task by ID")
 def update_task(task_id: int, body: TaskUpdate):
+    # Find task, apply partial updates to title/done, then return
     for task in tasks_db:
         if task["id"] == task_id:
             if body.title is not None:
@@ -76,6 +82,7 @@ def update_task(task_id: int, body: TaskUpdate):
 
 @app.delete("/tasks/{task_id}", summary="Delete a task", description="Deletes a task by ID", status_code=204)
 def delete_task(task_id: int):
+    # Find task by id, remove from list, return empty 204
     for i, task in enumerate(tasks_db):
         if task["id"] == task_id:
             tasks_db.pop(i)
